@@ -1,0 +1,43 @@
+| المشكل                                            | الحل                          |
+| ------------------------------------------------- | ----------------------------- |
+| بغيتي كل فيلسوف يخدم وحدو                         | thread لكل فيلسوف             |
+| الفرشيطة ممكن بزاف الفلاسفة يبغيوها فـ نفس اللحظة | نحميها بـ mutex               |
+| الطبع فـ stdout ممكن يتخربق                       | نغطيه بـ mutex (print\_mutex) |
+
+
+
+======================================
+
+Problem:
+
+The monitor thread checks philosophers' last_meal times
+Philosophers update their last_meal when they eat
+Without protection, the monitor might read last_meal while it's being updated, leading to:
+Inconsistent values (reading half-updated data)
+Race conditions (might miss a starvation detection)
+Solution:
+
+meal_lock protects all meal-related data:
+last_meal timestamps
+meals_eaten counters
+someone_died flag
+
+
+Key Differences Between the Two Mutexes
+
+                 write_lock	                        meal_lock
+Purpose    	Protect output operations	    Protect meal-related data
+Scope	    Used only during printing	    Used throughout the simulation
+Contention	Brief (only during printf)	    May be held longer
+Protects	stdout	                        last_meal, meals_eaten, died flag
+
+
+Use write_lock when:
+Printing any status message
+Printing the death message
+Use meal_lock when:
+Updating last_meal time
+Updating meals_eaten count
+Checking or setting someone_died flag
+Accessing any of these values in the monitor
+================================================================
