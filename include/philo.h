@@ -15,13 +15,14 @@ typedef struct s_philo_info
     int time_to_eat;
     int time_to_sleep;
     int philo_number;
-    int marhom;
     int must_eat;
     int start_time;
     int someone_die; 
+    pthread_mutex_t die_lock;
     pthread_mutex_t *fork;
     pthread_mutex_t write_lock; //ensures only one philosopher can print at a time
     pthread_mutex_t meal_lock;
+    pthread_t monitor;
     struct s_philo *philos;
     
 
@@ -32,6 +33,7 @@ typedef struct  s_philo
     int philo_id;
     int meals_eaten;
     int last_meal;
+
     pthread_mutex_t *left_fork;
     pthread_mutex_t *right_fork;
     pthread_t thread;
@@ -76,3 +78,10 @@ int	is_numeric(const char *str);
 int init_fork_philo(t_philo_info *info);
 
 #endif
+
+
+
+
+
+
+
