@@ -1,47 +1,39 @@
 #ifndef PHILO
 # define PHILO
 
-
-#include <stdio.h>
 #include <pthread.h>
-#include <stdio.h>
 #include <unistd.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <sys/time.h>
 
 typedef struct s_philo_info
 {
-    int time_to_die;
+    int start_time;
+    int philo_number;
     int time_to_eat;
     int time_to_sleep;
-    int philo_number;
     int must_eat;
-    int start_time;
+    int time_to_die;
     int someone_die; 
     pthread_mutex_t die_lock;
-    pthread_mutex_t *fork;
-    pthread_mutex_t write_lock; //ensures only one philosopher can print at a time
     pthread_mutex_t meal_lock;
-    pthread_t monitor;
+    pthread_mutex_t write_lock; //ensures only one philosopher can print at a time
+    pthread_mutex_t *fork;
     struct s_philo *philos;
-    
-
+    pthread_t thread_safety;
 }   t_philo_info;
 
 typedef struct  s_philo
 {
-    int philo_id;
-    int meals_eaten;
-    int last_meal;
-
-    pthread_mutex_t *left_fork;
-    pthread_mutex_t *right_fork;
     pthread_t thread;
+    pthread_mutex_t *left_fork;
+    int philo_id;
+    pthread_mutex_t *right_fork;
+    int last_meal;
+    int meals_eaten;
     t_philo_info *info;
-
 }   t_philo;
-
-
 
 int				ft_atoi(const char *str);
 char			*ft_strchr(const char *s, int c);
@@ -59,14 +51,7 @@ void			ft_putstr_fd(char *s, int fd);
 void			ft_bzero(void *s, size_t n);
 char			*ft_strtrim(char *s1, char *set);
 void			freemyhomie(char **str);
-// t_env			*ft_lstnew(char *name, char *value, int apperence);
-// void			ft_lstadd_front(t_env**lst, t_env *new);
-// int				ft_lstsize(t_env**lst);
-// t_env			*ft_lstlast(t_env*lst);
-// void			ft_lstadd_back(t_env**lst, t_env *new);
-// void			ft_lstdelone(t_env*lst, void (*del)(void *));
-// void			ft_lstclear(t_env**lst, void (*del)(void *));
-// void			ft_lstiter(t_env*lst, void (*f)(void *));
+
 int				ft_isalpha(int c);
 int				ft_isdigit(int c);
 int				ft_isalnum(int c);
@@ -76,6 +61,18 @@ int main(int ac, char **av);
 int pars_input(int ac, char **av, t_philo_info *philo);
 int	is_numeric(const char *str);
 int init_fork_philo(t_philo_info *info);
+int pthread_creation(t_philo_info *info);
+void *thread_safety(void *arg);
+long get_time();
+void *philo_routine(void *arg);
+int alive(t_philo_info *info);
+void take_forks(t_philo *philo);
+void put_forks(t_philo *philo);
+void ft_free(t_philo_info *info);
+int alive(t_philo_info *info);
+void print_status(char *string, t_philo *philo);
+void ft_sleep(long time_to, t_philo_info *info);
+int join_pthread(t_philo_info *info);
 
 #endif
 
