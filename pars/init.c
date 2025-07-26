@@ -6,7 +6,7 @@
 /*   By: zyahansa <zyahansa@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/06 22:31:20 by zyahansa          #+#    #+#             */
-/*   Updated: 2025/07/26 13:50:57 by zyahansa         ###   ########.fr       */
+/*   Updated: 2025/07/26 15:04:26 by zyahansa         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,10 +59,8 @@ void ft_sleep(long time_to, t_philo_info *info)
     long i;
 
     i = get_time();
-    pthread_mutex_lock(&info->die_lock);
     while (alive(info) && get_time() - i < time_to)
         usleep(100);
-    pthread_mutex_unlock(&info->die_lock);
 }
 
 long get_time()
@@ -87,13 +85,13 @@ void *thread_safety(void *arg)
             pthread_mutex_lock(&info->meal_lock);
             if (get_time() - info->philos[index].last_meal > info->time_to_die)
             {
+                pthread_mutex_unlock(&info->meal_lock);
                 pthread_mutex_lock(&info->write_lock);
                 printf("%ld %d died\n", get_time() - info->start_time, info->philos[index].philo_id);
                 pthread_mutex_unlock(&info->write_lock);
                 pthread_mutex_lock(&info->die_lock);
                 info->someone_die = 1;
                 pthread_mutex_unlock(&info->die_lock);
-                pthread_mutex_unlock(&info->meal_lock);
                 return (NULL);
             }
             if (info->philos[index].meals_eaten < info->must_eat && info->must_eat != -1)
@@ -107,6 +105,7 @@ void *thread_safety(void *arg)
             pthread_mutex_unlock(&info->die_lock);
             return (NULL);
         }
+        usleep(100);
     }
     return (NULL);
 }
@@ -119,29 +118,34 @@ void put_forks(t_philo *philo)
 
 void take_forks(t_philo *philo)
 {
-    if (philo->info->philo_number % 2 == 0)
-    {
+    // if (philo->info->philo_number % 2 == 0)
+    // {
         pthread_mutex_lock(philo->left_fork);   
         print_status("has taking a fork", philo);
         pthread_mutex_lock(philo->right_fork);
         print_status("has taking a fork", philo);
-    }
-    else
-    {
-        pthread_mutex_lock(philo->right_fork);
-        print_status("has taking a fork", philo);
-        pthread_mutex_lock(philo->left_fork);
-        print_status("has taking a fork", philo);
-    }
+    // }
+    // else
+    // {
+    //     pthread_mutex_lock(philo->right_fork);
+    //     print_status("has taking a fork", philo);
+    //     pthread_mutex_lock(philo->left_fork);
+    //     print_status("has taking a fork", philo);
+    // }
 }
 
 void *philo_routine(void *arg)
 {
     t_philo *philo = (t_philo *)arg;
-    
-    while(alive(philo->info))
+    if (philo->info->philo_number % 2 == 0)
+        usleep(100);
+    // while(alive(philo->info))
+    while(1)
     {
         take_forks(philo);
+        if (!philo->info->someone_die)
+            return NULL;
+            // put_forks(philo);
         print_status("is eating", philo);
         pthread_mutex_lock(&philo->info->meal_lock);
         philo->last_meal = get_time();
@@ -165,8 +169,6 @@ int pthread_creation(t_philo_info *info)
     while (++index < info->philo_number)
         info->philos[index].last_meal = info->start_time;
     
-    if (pthread_create(&info->thread_safety, NULL, thread_safety, info))
-        return (1);   
     index = -1;
     while (++index < info->philo_number)
     {
@@ -176,5 +178,7 @@ int pthread_creation(t_philo_info *info)
             return (1);
         }
     }
+    if (pthread_create(&info->thread_safety, NULL, thread_safety, info))
+        return (1);   
     return (0);
 }
