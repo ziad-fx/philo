@@ -6,7 +6,7 @@
 /*   By: zyahansa <zyahansa@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/05 14:51:38 by zyahansa          #+#    #+#             */
-/*   Updated: 2025/07/26 13:44:42 by zyahansa         ###   ########.fr       */
+/*   Updated: 2025/07/26 13:52:33 by zyahansa         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,7 +47,7 @@ int  init_fork_philo(t_philo_info *info)
         if(pthread_mutex_init(&info->fork[index], NULL))// free the mutext created before
         {
             while (--index >= 0)
-                pthread_mutex_init(&info->fork[index], NULL);
+                pthread_mutex_destroy(&info->fork[index]);
             free(info->fork);
             free(info->philos);
             return (1);

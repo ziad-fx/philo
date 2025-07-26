@@ -6,7 +6,7 @@
 /*   By: zyahansa <zyahansa@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/06 22:31:20 by zyahansa          #+#    #+#             */
-/*   Updated: 2025/07/26 13:43:36 by zyahansa         ###   ########.fr       */
+/*   Updated: 2025/07/26 13:50:57 by zyahansa         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -85,7 +85,7 @@ void *thread_safety(void *arg)
         while (++index < info->philo_number)
         {
             pthread_mutex_lock(&info->meal_lock);
-            if (get_time() - info->philos[index].last_meal < info->time_to_die)
+            if (get_time() - info->philos[index].last_meal > info->time_to_die)
             {
                 pthread_mutex_lock(&info->write_lock);
                 printf("%ld %d died\n", get_time() - info->start_time, info->philos[index].philo_id);
@@ -162,8 +162,12 @@ int pthread_creation(t_philo_info *info)
 
     index = -1;
     info->start_time = get_time();
+    while (++index < info->philo_number)
+        info->philos[index].last_meal = info->start_time;
+    
     if (pthread_create(&info->thread_safety, NULL, thread_safety, info))
         return (1);   
+    index = -1;
     while (++index < info->philo_number)
     {
         if (pthread_create(&info->philos[index].thread, NULL, philo_routine, &info->philos[index]))
