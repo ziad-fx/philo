@@ -6,13 +6,13 @@
 /*   By: zyahansa <zyahansa@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/05 14:51:38 by zyahansa          #+#    #+#             */
-/*   Updated: 2025/07/26 12:04:12 by zyahansa         ###   ########.fr       */
+/*   Updated: 2025/07/26 13:44:42 by zyahansa         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 
 #include "philo.h"
-
+#include <string.h>
 
 int join_pthread(t_philo_info *info)
 {
@@ -46,7 +46,7 @@ int  init_fork_philo(t_philo_info *info)
     {
         if(pthread_mutex_init(&info->fork[index], NULL))// free the mutext created before
         {
-            while (--index < 0)
+            while (--index >= 0)
                 pthread_mutex_init(&info->fork[index], NULL);
             free(info->fork);
             free(info->philos);
@@ -54,6 +54,8 @@ int  init_fork_philo(t_philo_info *info)
         }
 
     }
+    if(pthread_mutex_init(&info->die_lock, NULL))
+        return (1);//destroy forks
     if(pthread_mutex_init(&info->write_lock, NULL))
         return (1);//destroy forks
     if(pthread_mutex_init(&info->meal_lock, NULL))
@@ -79,7 +81,10 @@ int main(int ac, char **av)
 {
     t_philo_info general_philo_info;
 
+// In main():
+    memset(&general_philo_info, 0, sizeof(t_philo_info));  // Zero-initialize the struct
     if (pars_input(ac, av, &general_philo_info))
+        return 1;
     if (init_fork_philo(&general_philo_info))
         return (write(2, "Error\n", 7), 1);
     if (pthread_creation(&general_philo_info))

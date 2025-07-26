@@ -6,7 +6,7 @@
 /*   By: zyahansa <zyahansa@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/06 22:31:20 by zyahansa          #+#    #+#             */
-/*   Updated: 2025/07/26 12:16:33 by zyahansa         ###   ########.fr       */
+/*   Updated: 2025/07/26 13:43:36 by zyahansa         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,18 +36,19 @@ int alive(t_philo_info *info)
 {
     int alive;
 
-    alive = !info->someone_die;
     pthread_mutex_lock(&info->die_lock);
+    alive = !info->someone_die;
     pthread_mutex_unlock(&info->die_lock);
     return (alive);
 }
+
 
 void print_status(char *string, t_philo *philo)
 {
     long time;
 
     time = get_time() - philo->info->start_time;
-    pthread_mutex_unlock(&philo->info->write_lock);
+    pthread_mutex_lock(&philo->info->write_lock);
     if (!philo->info->someone_die)
         printf("%ld %d %s\n", time, philo->philo_id, string);
     pthread_mutex_unlock(&philo->info->write_lock);    
@@ -59,7 +60,7 @@ void ft_sleep(long time_to, t_philo_info *info)
 
     i = get_time();
     pthread_mutex_lock(&info->die_lock);
-    while (!info->someone_die && get_time() - i < time_to)
+    while (alive(info) && get_time() - i < time_to)
         usleep(100);
     pthread_mutex_unlock(&info->die_lock);
 }
@@ -68,7 +69,7 @@ long get_time()
 {
     struct timeval time;
     gettimeofday(&time, NULL);
-    return (time.tv_sec * 1000) + (time.tv_sec / 1000);
+    return (time.tv_sec * 1000) + (time.tv_usec / 1000);
 }
 
 void *thread_safety(void *arg)
@@ -146,10 +147,10 @@ void *philo_routine(void *arg)
         philo->last_meal = get_time();
         philo->meals_eaten++;
         pthread_mutex_unlock(&philo->info->meal_lock);
-        usleep(philo->info->time_to_eat);
+         ft_sleep(philo->info->time_to_eat, philo->info);
         put_forks(philo);
         print_status("is sleeping", philo);
-        usleep(philo->info->time_to_sleep);
+        ft_sleep(philo->info->time_to_sleep, philo->info);
         print_status("is thinking", philo);
     }
     return (NULL);
@@ -160,9 +161,9 @@ int pthread_creation(t_philo_info *info)
     int index;
 
     index = -1;
+    info->start_time = get_time();
     if (pthread_create(&info->thread_safety, NULL, thread_safety, info))
         return (1);   
-    info->start_time = get_time();
     while (++index < info->philo_number)
     {
         if (pthread_create(&info->philos[index].thread, NULL, philo_routine, &info->philos[index]))
