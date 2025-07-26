@@ -6,7 +6,7 @@
 /*   By: zyahansa <zyahansa@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/06 22:31:20 by zyahansa          #+#    #+#             */
-/*   Updated: 2025/07/26 15:04:26 by zyahansa         ###   ########.fr       */
+/*   Updated: 2025/07/26 15:55:48 by zyahansa         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -138,14 +138,16 @@ void *philo_routine(void *arg)
 {
     t_philo *philo = (t_philo *)arg;
     if (philo->info->philo_number % 2 == 0)
-        usleep(100);
+        usleep(philo->info->time_to_eat);
     // while(alive(philo->info))
-    while(1)
+    while(alive(philo->info))
     {
         take_forks(philo);
-        if (!philo->info->someone_die)
-            return NULL;
-            // put_forks(philo);
+        if (!alive(philo->info))
+        {
+            put_forks(philo);
+            break;
+        }
         print_status("is eating", philo);
         pthread_mutex_lock(&philo->info->meal_lock);
         philo->last_meal = get_time();
