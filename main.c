@@ -6,13 +6,12 @@
 /*   By: zyahansa <zyahansa@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/05 14:51:38 by zyahansa          #+#    #+#             */
-/*   Updated: 2025/07/26 13:52:33 by zyahansa         ###   ########.fr       */
+/*   Updated: 2025/07/26 20:49:00 by zyahansa         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 
 #include "philo.h"
-#include <string.h>
 
 int join_pthread(t_philo_info *info)
 {
@@ -29,19 +28,21 @@ int join_pthread(t_philo_info *info)
     return (0);
 }
 
-
-int  init_fork_philo(t_philo_info *info)
+static void init_data(t_philo_info *info, int index)
 {
-    int index;
     int next;
+    info->philos[index].philo_id = index + 1;
+    info->philos[index].meals_eaten = 0;
+    info->philos[index].last_meal = 0;
+    info->philos[index].left_fork = &info->fork[index];
+    next = (index + 1) % info->philo_number;
+    info->philos[index].right_fork = &info->fork[next];
+    info->philos[index].info = info;
+}
 
-    index = -1;
-    info->fork = malloc(sizeof(pthread_mutex_t) * (info->philo_number));
-    if (!info->fork)
-        return (1);
-    info->philos = malloc(sizeof(t_philo) * info->philo_number );
-    if (!info->philos)
-        return (free(info->fork),1);// free
+static int init_fork_philo_helper(t_philo_info *info)
+{
+    int index = -1;
     while (++index < info->philo_number)
     {
         if(pthread_mutex_init(&info->fork[index], NULL))// free the mutext created before
@@ -52,8 +53,22 @@ int  init_fork_philo(t_philo_info *info)
             free(info->philos);
             return (1);
         }
-
     }
+    return (0);  
+}
+int  init_fork_philo(t_philo_info *info)
+{
+    int index;
+
+    index = -1;
+    info->fork = malloc(sizeof(pthread_mutex_t) * (info->philo_number));
+    if (!info->fork)
+        return (1);
+    info->philos = malloc(sizeof(t_philo) * info->philo_number );
+    if (!info->philos)
+        return (free(info->fork),1);// free
+    if (init_fork_philo_helper(info))
+        return (0);
     if(pthread_mutex_init(&info->die_lock, NULL))
         return (1);//destroy forks
     if(pthread_mutex_init(&info->write_lock, NULL))
@@ -62,29 +77,20 @@ int  init_fork_philo(t_philo_info *info)
         return (1);//free
     index = -1;
     while (++index < info->philo_number)
-    {
-        info->philos[index].philo_id = index + 1;
-        info->philos[index].meals_eaten = 0;
-        info->philos[index].last_meal = 0;
-        info->philos[index].left_fork = &info->fork[index];
-        next = (index + 1) % info->philo_number;
-        info->philos[index].right_fork = &info->fork[next];
-        info->philos[index].info = info;
-    }
+        init_data(info, index);
     info->someone_die = 0;
     info->start_time = 0;
     return (0);
 }
-
+#include <string.h>
 
 int main(int ac, char **av)
 {
     t_philo_info general_philo_info;
 
-// In main():
-    memset(&general_philo_info, 0, sizeof(t_philo_info));  // Zero-initialize the struct
+    memset(&general_philo_info, 0, sizeof(t_philo_info));
     if (pars_input(ac, av, &general_philo_info))
-        return 1;
+        return (write(2, "Error\n", 7), 1);
     if (init_fork_philo(&general_philo_info))
         return (write(2, "Error\n", 7), 1);
     if (pthread_creation(&general_philo_info))

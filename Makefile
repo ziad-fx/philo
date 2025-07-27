@@ -5,6 +5,7 @@ SRCS = \
 	main.c \
 	pars/init.c \
 	pars/parse_input.c \
+	pars/utils1.c \
 	Libft/ft_atoi.c \
 	Libft/ft_alpha.c \
 	Libft/ft_putchar_fd.c \

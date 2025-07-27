@@ -6,12 +6,51 @@
 /*   By: zyahansa <zyahansa@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/06 22:29:57 by zyahansa          #+#    #+#             */
-/*   Updated: 2025/07/22 11:06:02 by zyahansa         ###   ########.fr       */
+/*   Updated: 2025/07/27 10:09:20 by zyahansa         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 
 #include "philo.h"
+
+void ft_sleep(long time_to, t_philo_info *info)
+{
+    long i;
+
+    i = get_time();
+    while (alive(info) && get_time() - i < time_to)
+        usleep(100);
+}
+
+void ft_free(t_philo_info *info)
+{
+    int index;
+
+    index = -1;
+    pthread_mutex_destroy(&info->write_lock);
+    pthread_mutex_destroy(&info->meal_lock);
+    pthread_mutex_destroy(&info->die_lock);
+    if (info->philos)
+        free(info->philos);
+    if (info->fork)
+    {   
+        while (++index < info->philo_number)
+        {
+            pthread_mutex_destroy(&info->fork[index]);
+        }
+        free(info->fork);
+    }
+}
+
+int alive(t_philo_info *info)
+{
+    int alive;
+
+    pthread_mutex_lock(&info->die_lock);
+    alive = !info->someone_die;
+    pthread_mutex_unlock(&info->die_lock);
+    return (alive);
+}
 
 int	is_numeric(const char *str)
 {

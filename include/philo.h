@@ -9,7 +9,7 @@
 
 typedef struct s_philo_info
 {
-    int start_time;
+    long start_time;
     int philo_number;
     int time_to_eat;
     int time_to_sleep;
@@ -30,7 +30,7 @@ typedef struct  s_philo
     pthread_mutex_t *left_fork;
     int philo_id;
     pthread_mutex_t *right_fork;
-    int last_meal;
+    long last_meal;
     int meals_eaten;
     t_philo_info *info;
 }   t_philo;
@@ -73,11 +73,12 @@ int alive(t_philo_info *info);
 void print_status(char *string, t_philo *philo);
 void ft_sleep(long time_to, t_philo_info *info);
 int join_pthread(t_philo_info *info);
+void *one_philo_case(t_philo *philo);
+void someone_die(t_philo_info *info, int index);
+void all_ate(t_philo_info *info);
+
 
 #endif
-
-
-
 
 
 
