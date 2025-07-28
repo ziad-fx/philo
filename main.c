@@ -6,13 +6,14 @@
 /*   By: zyahansa <zyahansa@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/05 14:51:38 by zyahansa          #+#    #+#             */
-/*   Updated: 2025/07/26 20:49:00 by zyahansa         ###   ########.fr       */
+/*   Updated: 2025/07/28 11:53:20 by zyahansa         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 
 #include "philo.h"
 
+//   5 610 200 200 10
 int join_pthread(t_philo_info *info)
 {
     int index;
@@ -27,7 +28,7 @@ int join_pthread(t_philo_info *info)
     }
     return (0);
 }
-
+// 5 + 1 % 6 = 0
 static void init_data(t_philo_info *info, int index)
 {
     int next;
@@ -68,7 +69,7 @@ int  init_fork_philo(t_philo_info *info)
     if (!info->philos)
         return (free(info->fork),1);// free
     if (init_fork_philo_helper(info))
-        return (0);
+        return (1);
     if(pthread_mutex_init(&info->die_lock, NULL))
         return (1);//destroy forks
     if(pthread_mutex_init(&info->write_lock, NULL))
@@ -82,7 +83,6 @@ int  init_fork_philo(t_philo_info *info)
     info->start_time = 0;
     return (0);
 }
-#include <string.h>
 
 int main(int ac, char **av)
 {

@@ -6,7 +6,7 @@
 /*   By: zyahansa <zyahansa@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/23 14:58:39 by zyahansa          #+#    #+#             */
-/*   Updated: 2025/07/27 10:06:48 by zyahansa         ###   ########.fr       */
+/*   Updated: 2025/07/28 11:43:37 by zyahansa         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,9 +15,9 @@
 
 void all_ate(t_philo_info *info)
 {
-                pthread_mutex_lock(&info->die_lock);
-            info->someone_die = 1;
-            pthread_mutex_unlock(&info->die_lock);
+    pthread_mutex_lock(&info->die_lock);
+    info->someone_die = 1;
+    pthread_mutex_unlock(&info->die_lock);
 }
 
 void someone_die(t_philo_info *info, int index)

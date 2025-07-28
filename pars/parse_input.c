@@ -6,7 +6,7 @@
 /*   By: zyahansa <zyahansa@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/06 22:29:57 by zyahansa          #+#    #+#             */
-/*   Updated: 2025/07/27 10:31:15 by zyahansa         ###   ########.fr       */
+/*   Updated: 2025/07/27 11:36:46 by zyahansa         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -73,7 +73,7 @@ int	is_numeric(const char *str)
 	return (1);
 }
 
-int pars_input(int ac, char **av, t_philo_info *philo)
+int pars_input(int ac, char **av, t_philo_info *philo_gen_info)
 {
     int i;
 
@@ -85,13 +85,13 @@ int pars_input(int ac, char **av, t_philo_info *philo)
         if (!is_numeric(av[i]) || ft_atoi(av[i]) <= 0)
             return 1;
     }
-    philo->philo_number = ft_atoi(av[1]);
-    philo->time_to_die = ft_atoi(av[2]);
-    philo->time_to_eat = ft_atoi(av[3]);
-    philo->time_to_sleep = ft_atoi(av[4]);
+    philo_gen_info->philo_number = ft_atoi(av[1]);
+    philo_gen_info->time_to_die = ft_atoi(av[2]);
+    philo_gen_info->time_to_eat = ft_atoi(av[3]);
+    philo_gen_info->time_to_sleep = ft_atoi(av[4]);
     if (ac == 6)
-        philo->must_eat = ft_atoi(av[5]);
+        philo_gen_info->must_eat = ft_atoi(av[5]);
     else
-        philo->must_eat = -1;
+        philo_gen_info->must_eat = -1;
     return 0;
 }
